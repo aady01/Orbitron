@@ -23,6 +23,40 @@ type GeminiData = {
   userPrompt?: string;
 };
 
+const GEMINI_FALLBACK_MODELS = [
+  "gemini-3.7-flash",
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-latest",
+];
+
+const isRetryableGeminiError = (error: unknown) => {
+  const candidate = error as {
+    statusCode?: number;
+    status?: number;
+    name?: string;
+    message?: string;
+    isRetryable?: boolean;
+  };
+
+  if (candidate.isRetryable === true) return true;
+  if (candidate.isRetryable === false) return false;
+
+  const status = candidate.statusCode ?? candidate.status;
+  if (status && [408, 429, 500, 502, 503, 504].includes(status)) {
+    return true;
+  }
+
+  if (candidate.name === "TimeoutError" || candidate.name === "AbortError") {
+    return true;
+  }
+
+  const message = String(candidate.message ?? "").toLowerCase();
+  return /high demand|overloaded|unavailable|timed? ?out|timeout|temporar/.test(
+    message,
+  );
+};
+
 export const geminiExecutor: NodeExecutor<GeminiData> = async ({
   data,
   nodeId,
@@ -87,25 +121,40 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async ({
 
   try {
     const result = await step.run(`gemini-${nodeId}-execute`, async () => {
-      const response = await generateText({
-        model: google("gemini-2.0-flash"),
-        system: systemPrompt,
-        prompt: userPrompt,
-        experimental_telemetry: {
-          isEnabled: true,
-          recordInputs: true,
-          recordOutputs: true,
-        },
-      });
+      let lastError: unknown;
 
-      const text = response.text || "";
+      for (const modelName of GEMINI_FALLBACK_MODELS) {
+        try {
+          const response = await generateText({
+            model: google(modelName),
+            system: systemPrompt,
+            prompt: userPrompt,
+            maxRetries: 0,
+            abortSignal: AbortSignal.timeout(25_000),
+            experimental_telemetry: {
+              isEnabled: true,
+              recordInputs: true,
+              recordOutputs: true,
+            },
+          });
 
-      return {
-        ...context,
-        [data.variableName!]: {
-          text,
-        },
-      };
+          const text = response.text || "";
+
+          return {
+            ...context,
+            [data.variableName!]: {
+              text,
+            },
+          };
+        } catch (error) {
+          lastError = error;
+          if (!isRetryableGeminiError(error)) {
+            throw error;
+          }
+        }
+      }
+
+      throw lastError;
     });
 
     // Durable publish for "success" — memoized, won't re-fire on retry

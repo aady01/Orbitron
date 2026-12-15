@@ -20,7 +20,7 @@ Always verify with `pnpm exec tsc --noEmit` and `pnpm test`. Treat lint errors i
 
 ## Env vars (names only)
 - Required: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ENCRYPTION_KEY`.
-- Production: `NEXT_PUBLIC_APP_URL` (must be the public HTTPS URL — webhook dialogs and auth trusted origins use it), `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, Inngest Cloud keys (`INNGEST_EVENT_KEY`/`INNGEST_SIGNING_KEY` — verify SDK behavior), `SENTRY_AUTH_TOKEN`.
+- Production: `APP_URL` (must be the public HTTPS URL — auth trusted origins use it; webhook dialogs derive the origin from the browser), `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, Inngest Cloud keys (`INNGEST_EVENT_KEY`/`INNGEST_SIGNING_KEY` — verify SDK behavior), `SENTRY_AUTH_TOKEN`.
 - Local only: `INNGEST_DEV=1`.
 - Unused legacy keys: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` (AI nodes use per-user encrypted `Credential` rows).
 Do not commit `.env*` or print secret values. `.env` is gitignored.
@@ -69,7 +69,7 @@ Do not commit `.env*` or print secret values. `.env` is gitignored.
 - Apply pending migration `20260821_executions_schema`; executions currently cannot be created on the current DB.
 - Upgrade vulnerable deps (Next.js, Better Auth, Handlebars, Sentry tunnel route, etc.) — see `GAPS_AND_RISKS.md`.
 - Add webhook auth/signature verification, SSRF protection for HTTP node, auth on realtime token actions, rate limiting, retries.
-- Set `NEXT_PUBLIC_APP_URL`, deploy Inngest Cloud sync, configure Postgres backups, Sentry DSN/env and reduce PII logging.
+- Set `APP_URL`, deploy Inngest Cloud sync, configure Postgres backups, Sentry DSN/env and reduce PII logging.
 
 ## Debugging
 - Local: Next.js on `:3000` (`/login`, `/workflows`), Inngest dev UI `:8288`.

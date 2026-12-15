@@ -34,7 +34,7 @@ Files:
 - `src/features/triggers/components/google-form-trigger/dialog.tsx`
 - `src/features/triggers/components/google-form-trigger/utils.ts`
 - **Responsibility**: Provides the user with setup instructions and the generated Google Apps Script.
-- **Script Details**: The `generateGoogleFormScript` dynamically embeds the webhook URL (using `NEXT_PUBLIC_APP_URL` or localhost) with `workflowId` and `triggerNodeId` parameters. It maps `itemResponse.getItem().getTitle()` to `itemResponse.getResponse()` to create an intuitive data payload.
+- **Script Details**: The `generateGoogleFormScript` dynamically embeds the webhook URL (using the browser's `window.location.origin`) with `workflowId` and `triggerNodeId` parameters. It maps `itemResponse.getItem().getTitle()` to `itemResponse.getResponse()` to create an intuitive data payload.
 
 ### 3.4 Webhook Endpoint
 File: `src/app/api/webhooks/google-form/route.ts`

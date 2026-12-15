@@ -14,6 +14,7 @@ import { useNodeId } from "@xyflow/react";
 import { CopyIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { useAppOrigin } from "@/hooks/use-app-origin";
 
 interface Props {
   open: boolean;
@@ -28,12 +29,17 @@ export const StripeTriggerDialog = ({
   const workflowId = params.workflowId as string;
   const nodeId = useNodeId();
 
-  // Construct the webhook URL
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-  const webhookUrl = 
-    `${baseUrl}/api/webhooks/stripe?workflowId=${workflowId}${nodeId ? `&triggerNodeId=${nodeId}` : ""}`;
+  const baseUrl = useAppOrigin();
+
+  const webhookUrl = baseUrl
+    ? `${baseUrl}/api/webhooks/stripe?workflowId=${workflowId}${nodeId ? `&triggerNodeId=${nodeId}` : ""}`
+    : "";
 
   const copyToClipboard = async () => {
+    if (!webhookUrl) {
+      return;
+    }
+
     try {
       await navigator.clipboard.writeText(webhookUrl);
       toast.success("Webhook URL copied to clipboard");

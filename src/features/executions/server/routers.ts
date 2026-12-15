@@ -14,13 +14,36 @@ export const executionsRouter = createTRPCRouter({
             userId: ctx.auth.user.id,
           },
         },
-        include: {
+        select: {
+          id: true,
+          workflowId: true,
+          status: true,
+          error: true,
+          errorStack: true,
+          startedAt: true,
+          completedAt: true,
+          inngestEventId: true,
           workflow: {
             select: {
               id: true,
               name: true,
             },
           },
+        },
+      });
+    }),
+  getOutput: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .query(({ ctx, input }) => {
+      return prisma.execution.findUniqueOrThrow({
+        where: {
+          id: input.id,
+          workflow: {
+            userId: ctx.auth.user.id,
+          },
+        },
+        select: {
+          output: true,
         },
       });
     }),
@@ -50,7 +73,11 @@ export const executionsRouter = createTRPCRouter({
           orderBy: {
             startedAt: "desc",
           },
-          include: {
+          select: {
+            id: true,
+            status: true,
+            startedAt: true,
+            completedAt: true,
             workflow: {
               select: {
                 id: true,

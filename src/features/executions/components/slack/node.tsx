@@ -1,11 +1,17 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { SlackDialog, SlackFormValues } from "./dialog"
+import type { SlackFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { SLACK_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchSlackRealtimeToken } from "./actions"
+
+const SlackDialog = dynamic(
+  () => import("./dialog").then((mod) => mod.SlackDialog),
+  { ssr: false }
+)
 
 type SlackNodeData = {
   webhookUrl?: string;

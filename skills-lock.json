@@ -1,47 +1,54 @@
 {
-  "version": 1,
   "skills": {
     "agent-browser": {
+      "computedHash": "888a578cf9d327c9fd96cc5efcabdaf6464502565564deaa8930a507e7c4631e",
       "source": "vercel-labs/agent-browser",
-      "sourceType": "github",
-      "computedHash": "6f2c9c0ab62a0d030780c51b955e4f0ec561581d59fa123daad1c87a7748b85a"
+      "sourceType": "github"
     },
     "find-skills": {
+      "computedHash": "193031153017118858c7b4640dc04051cf53402e2f3674a66b9a8bdd2657d5f7",
       "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "computedHash": "645b891da1edbae76ab79c7b088d4e73397464f8396edaf773c0e01971ce75d6"
+      "sourceType": "github"
     },
     "frontend-design": {
+      "computedHash": "a7c81a25c7ea1972f7049cd0282545c72ae92237c1b45ba7b1370fab498f5f9b",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "516bd2154eb843a8240e43d5b285229129853114ad7075a5e141e1c08e408c84"
+      "sourceType": "github"
     },
     "improve-codebase-architecture": {
-      "source": "matpocock/skills",
-      "sourceType": "github",
+      "computedHash": "19d754f5052330e1277ebefa51a42f87283ee50025a0ae58cf972bb807528e3a",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "d05b154a044b88be7c3d73213f12b0d3aebd3c8dad090939155561cb6529df77"
+      "source": "matpocock/skills",
+      "sourceType": "github"
+    },
+    "performance-optimization": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "805ec07fe8c65b5d13cdece88c33174532e3f6a985587c39f321889198d51053",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     },
     "setup-pstack": {
-      "source": "cursor/plugins",
-      "sourceType": "github",
+      "computedHash": "13f22cb32b07381097d3d99936c2e54a2f46daeca0d0cf4b34d74c5d2c5e3aef",
       "skillPath": "harness/pstack/claude-code/skills/setup-pstack/SKILL.md",
-      "computedHash": "2a8e4e09839ae9b9bacd6773b5bd79d6db3d48fb60d2c1f0da62d129b05ddadb"
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
+      "computedHash": "2e8a4e715881589f4c88a42c51840236c9a3ac426ebb48397a8447475f16d1f5",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
-      "computedHash": "6337038fe1fe6bbe1b9f252ab678ee575859190bab6f0f246f4061824eb40875"
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "e218e50fe7057a4db91390e579c7db5aafac2394c31a3d8e5fa9444c8fa00726"
+      "sourceType": "github"
     },
     "web-design-guidelines": {
+      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "d8e7d3afe37dcc8a97b99ffb5afdb4d0919ae0092ea8b68f44eb201f035e33ac"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

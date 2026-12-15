@@ -224,7 +224,27 @@ export const workflowsRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const workflow = await prisma.workflow.findUniqueOrThrow({
         where: { id: input.id, userId: ctx.auth.user.id },
-        include: { nodes: true, connections: true },
+        select: {
+          id: true,
+          name: true,
+          nodes: {
+            select: {
+              id: true,
+              type: true,
+              position: true,
+              data: true,
+            },
+          },
+          connections: {
+            select: {
+              id: true,
+              fromNodeId: true,
+              toNodeId: true,
+              fromOutput: true,
+              toInput: true,
+            },
+          },
+        },
       });
 
       // this tarsforms server nodes to react-flow compatible nodes.
@@ -281,9 +301,21 @@ export const workflowsRouter = createTRPCRouter({
           orderBy: {
             updatedAt: "desc",
           },
+          select: {
+            id: true,
+            name: true,
+            createdAt: true,
+            updatedAt: true,
+          },
         }),
         prisma.workflow.count({
-          where: { userId: ctx.auth.user.id },
+          where: {
+            userId: ctx.auth.user.id,
+            name: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
         }),
       ]);
       const totalPages = Math.ceil(totalCount / pageSize);

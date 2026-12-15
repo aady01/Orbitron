@@ -42,6 +42,7 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
+  @@index([userId])
   @@map("session")
 }
 
@@ -61,6 +62,7 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
+  @@index([userId])
   @@map("account")
 }
 
@@ -72,6 +74,7 @@ model Verification {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @default(now()) @updatedAt
 
+  @@index([identifier])
   @@map("verification")
 }
 
@@ -87,6 +90,8 @@ model Credential {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   Node Node[]
+
+  @@index([userId, updatedAt])
 }
 
 enum CredentialType {
@@ -107,6 +112,8 @@ model Workflow {
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
 }
 
 enum NodeType {
@@ -140,6 +147,9 @@ model Node {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([workflowId])
+  @@index([credentialId])
 }
 
 model Connection {
@@ -159,6 +169,9 @@ model Connection {
   updatedAt DateTime @updatedAt
 
   @@unique([fromNodeId, toNodeId, fromOutput, toInput])
+  @@index([workflowId])
+  @@index([fromNodeId])
+  @@index([toNodeId])
 }
 
 enum ExecutionStatus {
@@ -183,4 +196,6 @@ model Execution {
   inngestEventId String @unique
 
   output Json?
+
+  @@index([workflowId, startedAt])
 }

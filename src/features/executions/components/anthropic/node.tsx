@@ -1,11 +1,17 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { AnthropicDialog, AnthropicFormValues } from "./dialog"
+import type { AnthropicFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { ANTHROPIC_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchAnthropicRealtimeToken } from "./actions"
+
+const AnthropicDialog = dynamic(
+  () => import("./dialog").then((mod) => mod.AnthropicDialog),
+  { ssr: false }
+)
 
 type AnthropicNodeData = {
   variableName?: string;

@@ -1,12 +1,18 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
 import { GlobeIcon } from "lucide-react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { httpRequestFormValues, HttpRequestDialog } from "./dialog"
+import type { httpRequestFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { HTTP_REQUEST_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchHttpRequestRealtimeToken } from "./actions"
+
+const HttpRequestDialog = dynamic(
+    () => import("./dialog").then((mod) => mod.HttpRequestDialog),
+    { ssr: false }
+)
 
 
 type HttpRequestNodeData = {

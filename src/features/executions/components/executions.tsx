@@ -101,16 +101,17 @@ const formatStatus = (status: ExecutionStatus) => {
   return status.charAt(0) + status.slice(1).toLowerCase();
 };
 
-export const ExecutionItem = ({
-  data,
-}: {
-  data: Execution & {
-    workflow: {
-      id: string;
-      name: string;
-    };
+type ExecutionListItem = Pick<
+  Execution,
+  "id" | "status" | "startedAt" | "completedAt"
+> & {
+  workflow: {
+    id: string;
+    name: string;
   };
-}) => {
+};
+
+export const ExecutionItem = ({ data }: { data: ExecutionListItem }) => {
   const duration = data.completedAt
     ? Math.round(
         (new Date(data.completedAt).getTime() - new Date(data.startedAt).getTime()) / 1000,

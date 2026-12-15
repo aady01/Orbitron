@@ -19,6 +19,8 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useSuspenseExecution } from "@/features/executions/hooks/use-executions";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/trpc/client";
 
 const getStatusIcon = (status: ExecutionStatus) => {
   switch (status) {
@@ -43,7 +45,14 @@ export const ExecutionView = ({
   executionId: string;
 }) => {
   const { data: execution } = useSuspenseExecution(executionId);
+  const trpc = useTRPC();
   const [showStackTrace, setShowStackTrace] = useState(false);
+  const [showOutput, setShowOutput] = useState(false);
+
+  const outputQuery = useQuery({
+    ...trpc.executions.getOutput.queryOptions({ id: executionId }),
+    enabled: showOutput,
+  });
 
   const duration = execution.completedAt
     ? Math.round(
@@ -148,13 +157,39 @@ export const ExecutionView = ({
           </div>
         )}
 
-        {execution.output && (
-          <div className="mt-6 p-4 bg-muted rounded-md">
-            <p className="text-sm font-medium mb-2">Output</p>
-            <pre className="text-xs font-mono overflow-auto">
-              {JSON.stringify(execution.output, null, 2)}
-            </pre>
-          </div>
+        {execution.status === ExecutionStatus.SUCCESS && (
+          <Collapsible
+            open={showOutput}
+            onOpenChange={setShowOutput}
+            className="mt-6 p-4 bg-muted rounded-md"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">Output</p>
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  {showOutput ? "Hide output" : "Show output"}
+                </Button>
+              </CollapsibleTrigger>
+            </div>
+            <CollapsibleContent>
+              {showOutput && (
+                outputQuery.isLoading ? (
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Loading output...
+                  </p>
+                ) : outputQuery.data?.output !== null &&
+                  outputQuery.data?.output !== undefined ? (
+                  <pre className="text-xs font-mono overflow-auto max-h-[480px] mt-2">
+                    {JSON.stringify(outputQuery.data.output, null, 2)}
+                  </pre>
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-2">
+                    No output recorded.
+                  </p>
+                )
+              )}
+            </CollapsibleContent>
+          </Collapsible>
         )}
       </CardContent>
     </Card>

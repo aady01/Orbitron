@@ -1,11 +1,17 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { GeminiDialog, GeminiFormValues } from "./dialog"
+import type { GeminiFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { GEMINI_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchGeminiRealtimeToken } from "./actions"
+
+const GeminiDialog = dynamic(
+  () => import("./dialog").then((mod) => mod.GeminiDialog),
+  { ssr: false }
+)
 
 type GeminiNodeData = {
   variableName?: string;

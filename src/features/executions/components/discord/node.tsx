@@ -1,11 +1,17 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { DiscordDialog, DiscordFormValues } from "./dialog"
+import type { DiscordFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { DISCORD_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchDiscordRealtimeToken } from "./actions"
+
+const DiscordDialog = dynamic(
+  () => import("./dialog").then((mod) => mod.DiscordDialog),
+  { ssr: false }
+)
 
 type DiscordNodeData = {
   webhookUrl?: string;

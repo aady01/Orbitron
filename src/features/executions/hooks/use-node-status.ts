@@ -17,7 +17,7 @@ export function useNodeStatus({
 }: UseNodeStatusOptions) {
   const [status, setStatus] = useState<NodeStatus>("initial");
 
-  const { messages, connectionStatus } = useRealtime({
+  const { messages } = useRealtime({
     channel,
     topics: [topic] as const,
     token: refreshToken,
@@ -25,46 +25,40 @@ export function useNodeStatus({
   });
 
   useEffect(() => {
-    console.log(`[useNodeStatus] [${nodeId}] connection:`, connectionStatus);
-    console.log(`[useNodeStatus] [${nodeId}] ALL messages:`, messages.all.length);
     if (!messages.all.length) {
       return;
     }
 
-    // Find the latest message for this node
-    const latestMessage = messages.all
-      .filter(
-        (msg) => {
-          const isData = msg.kind === "data";
-          const isChannelMatch = msg.channel === channel;
-          const isTopicMatch = msg.topic === topic;
-          const isNodeMatch = (msg.data as Record<string, unknown>)?.nodeId === nodeId;
-          
-          if (isData) {
-              console.log(`[useNodeStatus] Filter check:`, { 
-                  isChannelMatch, msgChannel: msg.channel, expectedChannel: channel,
-                  isTopicMatch, msgTopic: msg.topic, expectedTopic: topic,
-                  isNodeMatch, msgNodeId: (msg.data as Record<string, unknown>)?.nodeId, expectedNodeId: nodeId 
-              });
-          }
-          
-          return isData && isChannelMatch && isTopicMatch && isNodeMatch;
-        }
-      )
-      .sort((a, b) => {
-        if (a.kind === "data" && b.kind === "data") {
-          return (
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
-        }
-        return 0;
-      })[0];
+    let latestMessage: (typeof messages.all)[number] | undefined;
+    let latestTimestamp = -Infinity;
+
+    for (const message of messages.all) {
+      if (
+        message.kind !== "data" ||
+        message.channel !== channel ||
+        message.topic !== topic ||
+        (message.data as Record<string, unknown>)?.nodeId !== nodeId
+      ) {
+        continue;
+      }
+
+      const timestamp = new Date(message.createdAt).getTime();
+
+      if (timestamp > latestTimestamp) {
+        latestTimestamp = timestamp;
+        latestMessage = message;
+      }
+    }
 
     if (latestMessage?.kind === "data") {
-      console.log(`[useNodeStatus] [${nodeId}] Setting status:`, (latestMessage.data as Record<string, unknown>)?.status);
-      setStatus((latestMessage.data as Record<string, unknown>)?.status as NodeStatus);
+      const nextStatus = (latestMessage.data as Record<string, unknown>)
+        ?.status as NodeStatus;
+
+      setStatus((currentStatus) =>
+        currentStatus === nextStatus ? currentStatus : nextStatus
+      );
     }
-  }, [messages, nodeId, channel, topic, connectionStatus]);
+  }, [messages, nodeId, channel, topic]);
 
   return status;
 };

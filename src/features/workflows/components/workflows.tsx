@@ -118,7 +118,9 @@ export const WorkflowsEmpty = () => {
     )
 }
 
-const WorflowsItem = ({ data }: { data: Workflow }) => {
+type WorkflowListItem = Pick<Workflow, "id" | "name" | "createdAt" | "updatedAt">;
+
+const WorflowsItem = ({ data }: { data: WorkflowListItem }) => {
     const removeWorkflow = useRemoveWorkflow();
     const handleRemove = () => {
         removeWorkflow.mutate({ id: data.id })

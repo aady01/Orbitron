@@ -1,33 +1,47 @@
 // This file configures the initialization of Sentry on the client.
-// The added config here will be used whenever a users loads a page in their browser.
+// The Sentry SDK is loaded after first paint so it does not block the app's
+// initial JavaScript bundle.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
-import * as Sentry from "@sentry/nextjs";
+type SentryModule = typeof import("@sentry/nextjs");
 
-Sentry.init({
-  dsn: "https://5568f5b34027cb678ed94b4c716a37fb@o4509451278221312.ingest.us.sentry.io/4510334608605184",
+let sentryPromise: Promise<SentryModule> | undefined;
 
-  // Add optional integrations for additional features
-  integrations: [
-    Sentry.replayIntegration(),
-  ],
+const loadSentry = () => {
+  sentryPromise ??= import("@sentry/nextjs");
+  return sentryPromise;
+};
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
-  // Enable logs to be sent to Sentry
-  enableLogs: true,
+const initSentry = async () => {
+  const Sentry = await loadSentry();
 
-  // Define how likely Replay events are sampled.
-  // This sets the sample rate to be 10%. You may want this to be 100% while
-  // in development and sample at a lower rate in production
-  replaysSessionSampleRate: 0.1,
+  Sentry.init({
+    dsn: "https://5568f5b34027cb678ed94b4c716a37fb@o4509451278221312.ingest.us.sentry.io/4510334608605184",
 
-  // Define how likely Replay events are sampled when an error occurs.
-  replaysOnErrorSampleRate: 1.0,
+    // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
+    tracesSampleRate: 1,
+    // Enable logs to be sent to Sentry
+    enableLogs: true,
 
-  // Enable sending user PII (Personally Identifiable Information)
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
-});
+    // Enable sending user PII (Personally Identifiable Information)
+    // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
+    sendDefaultPii: true,
+  });
+};
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+if (typeof window !== "undefined") {
+  if (window.requestIdleCallback) {
+    window.requestIdleCallback(() => void initSentry(), { timeout: 2000 });
+  } else {
+    setTimeout(() => void initSentry(), 2000);
+  }
+}
+
+type CaptureRouterTransitionStart =
+  SentryModule["captureRouterTransitionStart"];
+
+export const onRouterTransitionStart: (
+  ...args: Parameters<CaptureRouterTransitionStart>
+) => void = (...args) => {
+  void loadSentry().then((Sentry) => Sentry.captureRouterTransitionStart(...args));
+};

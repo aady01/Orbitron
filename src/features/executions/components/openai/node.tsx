@@ -1,11 +1,17 @@
 "use client"
 import { Node, NodeProps, useReactFlow } from "@xyflow/react"
+import dynamic from "next/dynamic"
 import { memo, useState } from "react"
 import { BaseExecutionNode } from "../base-execution-node"
-import { OpenAiDialog, OpenAiFormValues } from "./dialog"
+import type { OpenAiFormValues } from "./dialog"
 import { useNodeStatus } from "../../hooks/use-node-status"
 import { OPENAI_CHANNEL_NAME } from "@/inngest/channels/constants"
 import { fetchOpenAiRealtimeToken } from "./actions"
+
+const OpenAiDialog = dynamic(
+  () => import("./dialog").then((mod) => mod.OpenAiDialog),
+  { ssr: false }
+)
 
 type OpenAiNodeData = {
   variableName?: string;

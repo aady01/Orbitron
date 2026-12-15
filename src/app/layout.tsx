@@ -4,6 +4,7 @@ import { Provider } from "jotai"
 import { TRPCReactProvider } from "@/trpc/client";
 import { Toaster } from "@/components/ui/sonner";
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 
@@ -37,6 +38,7 @@ export default function RootLayout({
             <Provider>
               {children}
               <Toaster />
+              <Analytics />
             </Provider>
           </NuqsAdapter>
         </TRPCReactProvider>
